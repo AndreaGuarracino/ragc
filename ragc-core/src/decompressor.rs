@@ -1130,28 +1130,32 @@ impl Decompressor {
     }
 
     /// Write samples, in order, to one FASTA file
-    pub fn write_samples_fasta(&mut self, sample_names: &[String], output_path: &Path) -> Result<()> {
+    pub fn write_samples_fasta(
+        &mut self,
+        sample_names: &[String],
+        output_path: &Path,
+    ) -> Result<()> {
         let mut writer = GenomeWriter::<File>::create(output_path)?;
 
         for sample_name in sample_names {
-        for (contig_name, contig_data) in self.get_sample(sample_name)? {
-            // Convert numeric encoding back to ASCII using CNV_NUM lookup table
-            // CNV_NUM[0..16] = [A, C, G, T, N, R, Y, S, W, K, M, B, D, H, V, U]
-            // This preserves all IUPAC ambiguity codes, not just ACGT
-            let mut ascii_data = Vec::with_capacity(contig_data.len());
-            for &base in &contig_data {
-                // Use CNV_NUM[0..16] for proper IUPAC code decoding
-                // Values 0-15 map to valid bases, anything else (shouldn't happen) maps to N
-                let ascii_base = if base < 16 {
-                    CNV_NUM[base as usize]
-                } else {
-                    b'N'
-                };
-                ascii_data.push(ascii_base);
-            }
+            for (contig_name, contig_data) in self.get_sample(sample_name)? {
+                // Convert numeric encoding back to ASCII using CNV_NUM lookup table
+                // CNV_NUM[0..16] = [A, C, G, T, N, R, Y, S, W, K, M, B, D, H, V, U]
+                // This preserves all IUPAC ambiguity codes, not just ACGT
+                let mut ascii_data = Vec::with_capacity(contig_data.len());
+                for &base in &contig_data {
+                    // Use CNV_NUM[0..16] for proper IUPAC code decoding
+                    // Values 0-15 map to valid bases, anything else (shouldn't happen) maps to N
+                    let ascii_base = if base < 16 {
+                        CNV_NUM[base as usize]
+                    } else {
+                        b'N'
+                    };
+                    ascii_data.push(ascii_base);
+                }
 
-            writer.save_contig_directly(&contig_name, &ascii_data, 0)?;
-        }
+                writer.save_contig_directly(&contig_name, &ascii_data, 0)?;
+            }
         }
 
         Ok(())
