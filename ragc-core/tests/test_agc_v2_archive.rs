@@ -33,3 +33,32 @@ fn agc_2_1_archive_matches_its_fasta() {
         }
     }
 }
+
+#[test]
+fn write_samples_fasta_writes_every_sample() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/agc21");
+    let records = |fasta: String| -> Vec<(String, String)> {
+        let split = |r: &str| {
+            r.split_once('\n')
+                .map(|(n, s)| (n.into(), s.replace('\n', "")))
+        };
+        fasta
+            .split('>')
+            .skip(1)
+            .map(|r| split(r).unwrap())
+            .collect()
+    };
+    let out = tempfile::NamedTempFile::new().unwrap();
+    let config = DecompressorConfig { verbosity: 0 };
+    let mut dec = Decompressor::open(&format!("{dir}/agc21.agc"), config).unwrap();
+    dec.write_samples_fasta(&["s1".into(), "s2".into()], out.path())
+        .unwrap();
+    let mut expected = records(std::fs::read_to_string(format!("{dir}/s1.fa")).unwrap());
+    expected.extend(records(
+        std::fs::read_to_string(format!("{dir}/s2.fa")).unwrap(),
+    ));
+    assert_eq!(
+        records(std::fs::read_to_string(out.path()).unwrap()),
+        expected
+    );
+}

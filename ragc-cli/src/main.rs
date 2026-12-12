@@ -1141,24 +1141,16 @@ fn getset_command(
 
     // If output file specified, extract to file
     // Otherwise, extract to stdout (via temp file for simplicity)
+    if verbosity > 0 {
+        eprintln!("Extracting samples: {}", samples_to_extract.join(", "));
+    }
     if let Some(output_path) = output {
-        // Extract each sample to the output file (append mode)
-        for sample_name in &samples_to_extract {
-            if verbosity > 0 {
-                eprintln!("Extracting sample: {sample_name}");
-            }
-            decompressor.write_sample_fasta(sample_name, &output_path)?;
-        }
+        decompressor.write_samples_fasta(&samples_to_extract, &output_path)?;
     } else {
         // Extract to temp file then write to stdout
         let temp_path =
             std::env::temp_dir().join(format!("agc_extract_{}.fasta", std::process::id()));
-        for sample_name in &samples_to_extract {
-            if verbosity > 0 {
-                eprintln!("Extracting sample: {sample_name}");
-            }
-            decompressor.write_sample_fasta(sample_name, &temp_path)?;
-        }
+        decompressor.write_samples_fasta(&samples_to_extract, &temp_path)?;
         // Write temp file to stdout
         let contents = std::fs::read(&temp_path)?;
         io::stdout().write_all(&contents)?;
