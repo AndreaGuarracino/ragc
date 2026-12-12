@@ -1164,7 +1164,11 @@ impl CollectionV3 {
     /// Load only contig names from a batch, skipping segment details.
     /// This is much faster than `load_contig_batch()` because it avoids
     /// decompressing the 5 ZSTD sub-streams in `collection-details`.
-    pub fn load_contig_names_batch(&mut self, archive: &mut Archive, id_batch: usize) -> Result<()> {
+    pub fn load_contig_names_batch(
+        &mut self,
+        archive: &mut Archive,
+        id_batch: usize,
+    ) -> Result<()> {
         let i_sample = self.samples_loaded;
 
         let contig_stream_id = self

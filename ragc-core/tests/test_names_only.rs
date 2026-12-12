@@ -25,7 +25,10 @@ fn names_only_matches_full_load() {
     // Pick first 3 samples to keep test fast
     for sample in samples.iter().take(3) {
         let names_only = dec.list_contigs_names_only(sample).unwrap();
-        assert!(!names_only.is_empty(), "Sample {sample} should have contigs");
+        assert!(
+            !names_only.is_empty(),
+            "Sample {sample} should have contigs"
+        );
 
         // Open a fresh decompressor for full load comparison
         let config = DecompressorConfig { verbosity: 0 };
@@ -58,15 +61,24 @@ fn get_contig_range_after_names_only() {
     // Now fetch a small range — this should trigger full detail reload internally
     let seq = dec.get_contig_range(sample, contig, 0, 100).unwrap();
     assert_eq!(seq.len(), 100, "Should get exactly 100 bases");
-    assert!(seq.iter().all(|&b| b <= 3), "All bases should be 0-3 encoded");
+    assert!(
+        seq.iter().all(|&b| b <= 3),
+        "All bases should be 0-3 encoded"
+    );
 
     // Verify against a fresh full-load decompressor
     let config = DecompressorConfig { verbosity: 0 };
     let mut dec_full = Decompressor::open(&_path, config).unwrap();
     let seq_full = dec_full.get_contig_range(sample, contig, 0, 100).unwrap();
-    assert_eq!(seq, seq_full, "Sequence should match between names-only and full load paths");
+    assert_eq!(
+        seq, seq_full,
+        "Sequence should match between names-only and full load paths"
+    );
 
-    eprintln!("  OK: get_contig_range({sample}, {contig}, 0, 100) — {} bases match", seq.len());
+    eprintln!(
+        "  OK: get_contig_range({sample}, {contig}, 0, 100) — {} bases match",
+        seq.len()
+    );
 }
 
 /// Test 3: get_contig_length() works after names-only loading
@@ -92,7 +104,10 @@ fn get_contig_length_after_names_only() {
     let config = DecompressorConfig { verbosity: 0 };
     let mut dec_full = Decompressor::open(&_path, config).unwrap();
     let len_full = dec_full.get_contig_length(sample, contig).unwrap();
-    assert_eq!(len, len_full, "Length should match between names-only and full load paths");
+    assert_eq!(
+        len, len_full,
+        "Length should match between names-only and full load paths"
+    );
 
     eprintln!("  OK: get_contig_length({sample}, {contig}) = {len}");
 }
