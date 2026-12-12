@@ -1007,11 +1007,11 @@ fn debug_cost_command(
     println!(
         "\n[RUST] RAW left len={} head20={:?}",
         v_left_raw.len(),
-        &v_left_raw.iter().take(20).cloned().collect::<Vec<_>>()
+        v_left_raw.iter().take(20).cloned().collect::<Vec<_>>()
     );
     println!(
         "[RUST] RAW left tail20={:?}",
-        &v_left_raw
+        v_left_raw
             .iter()
             .rev()
             .take(20)
@@ -1024,11 +1024,11 @@ fn debug_cost_command(
     println!(
         "[RUST] RAW right len={} head20={:?}",
         v_right_raw.len(),
-        &v_right_raw.iter().take(20).cloned().collect::<Vec<_>>()
+        v_right_raw.iter().take(20).cloned().collect::<Vec<_>>()
     );
     println!(
         "[RUST] RAW right tail20={:?}",
-        &v_right_raw
+        v_right_raw
             .iter()
             .rev()
             .take(20)
@@ -1041,11 +1041,11 @@ fn debug_cost_command(
 
     println!(
         "[RUST] CUM left head20={:?}",
-        &v_left.iter().take(20).cloned().collect::<Vec<_>>()
+        v_left.iter().take(20).cloned().collect::<Vec<_>>()
     );
     println!(
         "[RUST] CUM left tail20={:?}",
-        &v_left
+        v_left
             .iter()
             .rev()
             .take(20)
@@ -1057,11 +1057,11 @@ fn debug_cost_command(
     );
     println!(
         "[RUST] CUM right head20={:?}",
-        &v_right.iter().take(20).cloned().collect::<Vec<_>>()
+        v_right.iter().take(20).cloned().collect::<Vec<_>>()
     );
     println!(
         "[RUST] CUM right tail20={:?}",
-        &v_right
+        v_right
             .iter()
             .rev()
             .take(20)
