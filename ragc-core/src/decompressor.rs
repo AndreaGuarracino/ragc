@@ -1126,11 +1126,15 @@ impl Decompressor {
 
     /// Write a sample to a FASTA file
     pub fn write_sample_fasta(&mut self, sample_name: &str, output_path: &Path) -> Result<()> {
-        let contigs = self.get_sample(sample_name)?;
+        self.write_samples_fasta(&[sample_name.to_string()], output_path)
+    }
 
+    /// Write samples, in order, to one FASTA file
+    pub fn write_samples_fasta(&mut self, sample_names: &[String], output_path: &Path) -> Result<()> {
         let mut writer = GenomeWriter::<File>::create(output_path)?;
 
-        for (contig_name, contig_data) in contigs {
+        for sample_name in sample_names {
+        for (contig_name, contig_data) in self.get_sample(sample_name)? {
             // Convert numeric encoding back to ASCII using CNV_NUM lookup table
             // CNV_NUM[0..16] = [A, C, G, T, N, R, Y, S, W, K, M, B, D, H, V, U]
             // This preserves all IUPAC ambiguity codes, not just ACGT
@@ -1147,6 +1151,7 @@ impl Decompressor {
             }
 
             writer.save_contig_directly(&contig_name, &ascii_data, 0)?;
+        }
         }
 
         Ok(())
